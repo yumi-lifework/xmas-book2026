@@ -461,9 +461,16 @@ footer{text-align:center;font-size:14px;color:var(--soft);padding:26px 24px 44px
   if(k in s)c?x.checked=s[k]:x.value=s[k];
   x.addEventListener('input',function(){s[k]=c?x.checked:x.value;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}});
  });
+ // 新しいコピー方法が使えないアプリ内ブラウザ用の予備
+ function old2(t){
+  var a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(a);a.focus({preventScroll:true});a.select();a.setSelectionRange(0,t.length);
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  a.remove();if(!ok)throw 0;
+ }
  document.getElementById('copy').addEventListener('click',function(){
   var t=[].map.call(document.querySelectorAll('.q'),function(q){return q.querySelector('label').textContent.replace(/^(Q\d)/,'$1. ')+'\n'+(q.querySelector('textarea').value||'（まだ）')}).join('\n\n'),m=document.getElementById('copied');
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){m.textContent='コピーしました！スマホのメモに貼って残してくださいね♡'},function(){m.textContent='コピーできませんでした。文字を長押しして選んでください'});
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){return old2(t)}).then(function(){m.textContent='コピーしました！スマホのメモに貼って残してくださいね♡'},function(){m.textContent='コピーできませんでした。文字を長押しして選んでください'});
  });
 })();
 </script>
